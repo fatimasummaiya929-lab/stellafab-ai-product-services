@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stellafab AI Product Services</title>
+  <style>
+    :root {
+      --ocean-top: #e6f7fa;
+      --ocean-mid: #d2f0f5;
+      --ocean-bot: #e8f4f8;
+      --teal: #0b6e7f;
+      --teal-dark: #074c58;
+      --ink: #0f172a;
+      --muted: #475569;
+      --glass: rgba(255, 255, 255, 0.78);
+      --glass-strong: rgba(255, 255, 255, 0.92);
+      --border: rgba(11, 110, 127, 0.16);
+      --accent: #f59e0b;
+      --whatsapp: #16a34a;
+      --danger: #dc2626;
+      --shadow: 0 10px 30px rgba(7, 76, 88, 0.10);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: transparent;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* Full-screen luminous water backdrop + anime koi canvas */
+    #fish-bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(160deg, var(--ocean-top) 0%, var(--ocean-mid) 48%, var(--ocean-bot) 100%);
+      display: block;
+    }
+
+    .content-layer {
+      position: relative;
+      z-index: 2;
+      background: transparent;
+    }
+
+    /* Sticky Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--teal), #14b8a6);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--teal);
+      margin-top: -2px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--teal); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.12s, background 0.15s, box-shadow 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--teal); color: #fff; box-shadow: 0 4px 14px rgba(11, 110, 127, 0.25); }
+    .btn-primary:hover { background: var(--teal-dark); }
+    .btn-wa { background: var(--whatsapp); color: #fff; }
+    .btn-wa:hover { background: #15803d; }
+    .btn-outline { background: rgba(255,255,255,0.85); color: var(--teal-dark); border: 1.5px solid var(--border); }
+    .btn-outline:hover { background: #fff; }
+    .btn-full { width: 100%; border-radius: 12px; padding: 12px 16px; }
+
+    .cart-pill {
+      position: relative;
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cart-count {
+      background: var(--accent);
+      color: #0f172a;
+      border-radius: 999px;
+      min-width: 20px;
+      height: 20px;
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+      font-weight: 800;
+    }
+
+    /* Container & Sections */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    section {
+      padding: 46px 0;
+      background: transparent;
+    }
+
+    .hero {
+      padding: 58px 0 38px;
+      text-align: center;
+    }
+
+    .glass-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 22px;
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(11, 110, 127, 0.12);
+      color: var(--teal-dark);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .hero-sub {
+      max-width: 680px;
+      margin: 0 auto 22px;
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+
+    .hero-cta {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-head {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 0.96rem;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    /* Reel Showcase Grid */
+    .reel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .reel-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .reel-stage {
+      position: relative;
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0f172a;
+      min-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateZ(0);
+    }
+
+    .reel-facade {
+      width: 100%;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+      color: #fff;
+      cursor: pointer;
+      background: radial-gradient(circle at 30% 25%, #0ea5e9 0%, #0f172a 70%);
+    }
+
+    .reel-facade.r2 {
+      background: radial-gradient(circle at 70% 25%, #14b8a6 0%, #0f172a 70%);
+    }
+
+    .reel-facade.r3 {
+      background: radial-gradient(circle at 50% 20%, #f59e0b 0%, #0f172a 72%);
+    }
+
+    .play-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s;
+    }
+    .reel-facade:hover .play-circle { transform: scale(1.08); }
+
+    .reel-iframe {
+      width: 100%;
+      min-height: 520px;
+      border: 0;
+      display: block;
+      background: #fff;
+      pointer-events: auto;
+    }
+
+    .reel-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .reel-title { font-weight: 800; font-size: 0.98rem; }
+    .reel-link { font-size: 0.84rem; font-weight: 700; color: var(--teal); text-decoration: none; }
+    .reel-link:hover { text-decoration: underline; }
+
+    /* Responsive Pricing Grid */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .price-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .price-card.featured {
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-teal { background: rgba(11, 110, 127, 0.14); color: var(--teal-dark); }
+    .badge-gold { background: var(--accent); color: #0f172a; }
+    .badge-green { background: rgba(22, 163, 74, 0.16); color: #166534; }
+
+    .price-title { font-size: 1.18rem; font-weight: 800; margin-bottom: 8px; line-height: 1.25; }
+    .price-amount { font-size: 1.85rem; font-weight: 900; letter-spacing: -0.02em; }
+    .price-old { font-size: 0.95rem; text-decoration: line-through; opacity: 0.6; margin-left: 6px; font-weight: 600; }
+
+    .feature-list {
+      list-style: none;
+      margin: 14px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: inherit;
+      opacity: 0.92;
+    }
+
+    .feature-list li::before {
+      content: "✓ ";
+      color: #14b8a6;
+      font-weight: 900;
+    }
+
+    /* Footer */
+    footer {
+      padding: 34px 18px 96px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-card {
+      max-width: 1180px;
+      margin: 0 auto;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    /* Floating Dock */
+    #gsites-floating-dock {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-end;
+      transition: all 0.25s ease;
+    }
+
+    #gsites-floating-dock.dock-shifted {
+      right: auto;
+      bottom: auto;
+      left: 14px;
+      top: 90px;
+      align-items: flex-start;
+    }
+
+    .dock-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 15px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(7, 76, 88, 0.26);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .dock-ai { background: var(--teal); }
+    .dock-wa { background: var(--whatsapp); }
+    .dock-koi { background: #334155; font-size: 0.78rem; padding: 7px 12px; }
+
+    /* Modals & Drawers */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: min(560px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .close-btn {
+      background: #e2e8f0;
+      border: none;
+      border-radius: 999px;
+      width: 32px;
+      height: 32px;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 5px; }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.94rem;
+      background: #fff;
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .slot-btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .slot-btn.active { border-color: var(--teal); background: rgba(11, 110, 127, 0.12); color: var(--teal-dark); }
+    .slot-btn:disabled { opacity: 0.45; cursor: not-allowed; background: #fee2e2; border-color: #fecaca; color: #991b1b; }
+
+    /* Cart Drawer */
+    #cart-drawer {
+      position: fixed;
+      top: 0;
+      right: -420px;
+      width: min(390px, 100vw);
+      height: 100vh;
+      background: #fff;
+      z-index: 90;
+      box-shadow: -10px 0 40px rgba(15, 23, 42, 0.18);
+      display: flex;
+      flex-direction: column;
+      transition: right 0.25s ease;
+    }
+    #cart-drawer.open { right: 0; }
+    .drawer-head { padding: 18px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+    .drawer-body { padding: 16px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .drawer-foot { padding: 16px; border-top: 1px solid #e2e8f0; background: #f8fafc; }
+
+    .cart-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    /* Chatbot Modal */
+    #ai-chat-modal {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      width: min(430px, calc(100vw - 24px));
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.28);
+      border: 1px solid var(--border);
+      z-index: 95;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #ai-chat-modal.open { display: flex; }
+
+    .chat-head {
+      background: var(--teal);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-body {
+      height: clamp(300px, 48vh, 380px);
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #f8fafc;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+    .msg.bot { background: #fff; border: 1px solid #e2e8f0; align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg.user { background: var(--teal); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 12px;
+      background: #fff;
+      border-top: 1px solid #e2e8f0;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: #f0fdfa;
+      color: var(--teal-dark);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #fff;
+      border-top: 1px solid #e2e8f0;
+    }
+    .chat-input-row input {
+      flex: 1;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .status-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .owner-panel {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 680px) {
+      .nav-links { display: none; }
+      .reel-iframe { min-height: 460px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fish-bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="content-layer">
+    <!-- Header -->
+    <header>
+      <div class="nav-wrap">
+        <a href="#top" class="brand">
+          <span class="brand-badge">SF</span>
+          <span>
+            Stellafab
+            <span class="brand-sub">AI Product Services</span>
+          </span>
+        </a>
+        <nav class="nav-links">
+          <a href="#video-showcase">Video Showcase</a>
+          <a href="#pricing">Services & Pricing</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <div class="nav-actions">
+          <a class="btn btn-wa" href="https://wa.me/918464079932" target="_blank" rel="noopener">WhatsApp</a>
+          <button class="cart-pill" type="button" onclick="toggleCartDrawer(true)">
+            Cart <span class="cart-count" id="cart-count">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <main id="top">
+      <section class="hero">
+        <div class="container">
+          <div class="glass-card">
+            <span class="pill-tag">✨ Stellafab AI Product Services</span>
+            <h1>Stellafab<br />AI Product Services</h1>
+            <p class="hero-sub">
+              Scroll-stopping 5-minute AI advertisement videos, custom responsive websites, LinkedIn brand optimization, and cold-email outreach chatbots built to help your business win more customers.
+            </p>
+            <div class="hero-cta">
+              <a href="#pricing" class="btn btn-primary">Explore Services</a>
+              <button type="button" class="btn btn-outline" onclick="toggleAiChat(true)">Ask Stellafab AI</button>
+              <a href="#video-showcase" class="btn btn-outline">Watch Reels</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Video Showcase -->
+      <section id="video-showcase">
+        <div class="container">
+          <div class="section-head">
+            <h2>Video Showcase</h2>
+            <p>Tap any Reel below to play one video at a time with synced audio. Background koi motion pauses automatically during playback for smooth performance.</p>
+          </div>
+          <div class="reel-grid">
+            <article class="reel-card">
+              <div class="reel-stage" id="reel-stage-1">
+                <div class="reel-facade" onclick="activateReelPlayer('DgJ7t4qMMyI', 'reel-stage-1')">
+                  <div class="play-circle">▶</div>
+                  <strong>Reel 01 — AI Brand Showcase</strong>
+                  <span style="font-size:0.84rem;opacity:0.85;">Tap to load & play synced Instagram Reel</span>
+                </div>
+              </div>
+              <div class="reel-meta">
+                <span class="reel-title">Reel 01</span>
+                <a class="reel-link" href="https://www.instagram.com/reel/DgJ7t4qMMyI/" target="_blank" rel="noopener">Open on Instagram ↗</a>
+              </div>
+            </article>
+
+            <article class="reel-card">
+              <div class="reel-stage" id="reel-stage-2">
+                <div class="reel-facade r2" onclick="activateReelPlayer('DfbmjPKMdSG', 'reel-stage-2')">
+                  <div class="play-circle">▶</div>
+                  <strong>Reel 02 — AI Video Promo</strong>
+                  <span style="font-size:0.84rem;opacity:0.85;">Tap to load & play synced Instagram Reel</span>
+                </div>
+              </div>
+              <div class="reel-meta">
+                <span class="reel-title">Reel 02</span>
+                <a class="reel-link" href="https://www.instagram.com/reel/DfbmjPKMdSG/" target="_blank" rel="noopener">Open on Instagram ↗</a>
+              </div>
+            </article>
+
+            <article class="reel-card">
+              <div class="reel-stage" id="reel-stage-3">
+                <div class="reel-facade r3" onclick="activateReelPlayer('DfWfZF0sSBG', 'reel-stage-3')">
+                  <div class="play-circle">▶</div>
+                  <strong>Reel 03 — Storytelling Ad</strong>
+                  <span style="font-size:0.84rem;opacity:0.85;">Tap to load & play synced Instagram Reel</span>
+                </div>
+              </div>
+              <div class="reel-meta">
+                <span class="reel-title">Reel 03</span>
+                <a class="reel-link" href="https://www.instagram.com/reel/DfWfZF0sSBG/" target="_blank" rel="noopener">Open on Instagram ↗</a>
+              </div>
+            </article>
+          </div>
+          <div style="text-align:center;margin-top:14px;">
+            <button type="button" class="btn btn-outline" onclick="deactivateAllReels()">Close Active Video & Resume Koi</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pricing -->
+      <section id="pricing">
+        <div class="container">
+          <div class="section-head">
+            <h2>Services & Launch Offers</h2>
+            <p>Select any service to schedule your 7:30 PM – 8:30 PM IST strategy call first, then review your cart and check out via WhatsApp.</p>
+          </div>
+          <div class="pricing-grid">
+            <div class="price-card">
+              <div>
+                <div class="badge-row">
+                  <span class="badge badge-teal">AI Video</span>
+                  <span class="badge badge-green">Best Value</span>
+                </div>
+                <div class="price-title">5-Minute AI Advertisement & Storytelling Video</div>
+                <div class="price-amount">₹1,500</div>
+                <ul class="feature-list">
+                  <li>Custom script tailored to your brand or product</li>
+                  <li>Consistent AI characters & studio voiceover</li>
+                  <li>Ready for Instagram Reels, YouTube & WhatsApp</li>
+                </ul>
+              </div>
+              <button type="button" class="btn btn-primary btn-full" onclick="openBookingModal('5-Min AI Video', 1500)">Order & Schedule Call</button>
+            </div>
+
+            <div class="price-card">
+              <div>
+                <div class="badge-row">
+                  <span class="badge badge-teal">Web Design</span>
+                  <span class="badge badge-green">50% OFF</span>
+                </div>
+                <div class="price-title">Custom Responsive Business Website (5–8 Pages)</div>
+                <div class="price-amount">₹7,999 <span class="price-old">₹15,999</span></div>
+                <ul class="feature-list">
+                  <li>Mobile-first design for phones, tablets & desktop</li>
+                  <li>Direct WhatsApp click-to-chat & inquiry flow</li>
+                  <li>SEO-ready structure & GitHub Pages deployment</li>
+                </ul>
+              </div>
+              <button type="button" class="btn btn-primary btn-full" onclick="openBookingModal('Custom Responsive Website', 7999)">Order & Schedule Call</button>
+            </div>
+
+            <div class="price-card featured">
+              <div>
+                <div class="badge-row">
+                  <span class="badge badge-gold">Flagship</span>
+                  <span class="badge badge-green">50% OFF</span>
+                </div>
+                <div class="price-title">Premium Interactive / E-Commerce Website</div>
+                <div class="price-amount">₹19,999 <span class="price-old">₹39,999</span></div>
+                <ul class="feature-list">
+                  <li>Interactive animations & visual showcases</li>
+                  <li>Built-in AI assistant trained on your services</li>
+                  <li>Product catalog, cart drawer & WhatsApp checkout</li>
+                </ul>
+              </div>
+              <button type="button" class="btn btn-primary btn-full" style="background:var(--accent);color:#0f172a;" onclick="openBookingModal('Premium Interactive Website', 19999)">Order & Schedule Call</button>
+            </div>
+
+            <div class="price-card">
+              <div>
+                <div class="badge-row">
+                  <span class="badge badge-teal">Branding</span>
+                  <span class="badge badge-green">50% OFF</span>
+                </div>
+                <div class="price-title">LinkedIn Profile & Brand Optimization</div>
+                <div class="price-amount">₹1,999 <span class="price-old">₹3,999</span></div>
+                <ul class="feature-list">
+                  <li>High-converting headline & SEO About summary</li>
+                  <li>Custom LinkedIn banner & Featured setup</li>
+                  <li>Experience rewrite for inbound opportunities</li>
+                </ul>
+              </div>
+              <button type="button" class="btn btn-primary btn-full" onclick="openBookingModal('LinkedIn Optimization', 1999)">Order & Schedule Call</button>
+            </div>
+
+            <div class="price-card">
+              <div>
+                <div class="badge-row">
+                  <span class="badge badge-teal">Automation</span>
+                  <span class="badge badge-green">50% OFF</span>
+                </div>
+                <div class="price-title">Basic Cold-Email Outreach Chatbot</div>
+                <div class="price-amount">₹2,499 <span class="price-old">₹4,999</span></div>
+                <ul class="feature-list">
+                  <li>Drafts personalized cold emails & subject lines</li>
+                  <li>Multi-step follow-up sequences for prospects</li>
+                  <li>Easy copy-and-send workflow for outreach</li>
+                </ul>
+              </div>
+              <button type="button" class="btn btn-primary btn-full" onclick="openBookingModal('Cold-Email Chatbot', 2499)">Order & Schedule Call</button>
+            </div>
+
+            <div class="price-card">
+              <div>
+                <div class="badge-row">
+                  <span class="badge badge-teal">Design</span>
+                </div>
+                <div class="price-title">Event Posters & Custom Illustrations</div>
+                <div class="price-amount">₹900</div>
+                <ul class="feature-list">
+                  <li>High-impact posters for print & social media</li>
+                  <li>Clean layouts tailored to your brand palette</li>
+                  <li>Fast turnaround with revision support</li>
+                </ul>
+              </div>
+              <button type="button" class="btn btn-primary btn-full" onclick="openBookingModal('Event Poster & Artwork', 900)">Order & Schedule Call</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer id="contact">
+      <div class="footer-card">
+        <strong style="color:var(--ink);font-size:1.05rem;">Stellafab AI Product Services</strong>
+        <p style="margin:6px 0 12px;">
+          WhatsApp / Call: <a href="tel:+918464079932" style="color:var(--teal);font-weight:700;">+91 84640 79932</a> &nbsp;·&nbsp;
+          Email: <a href="mailto:fatimasummaiya929@gmail.com" style="color:var(--teal);font-weight:700;">fatimasummaiya929@gmail.com</a>
+        </p>
+        <p style="font-size:0.8rem;">© 2026 Stellafab AI Product Services. All rights reserved.</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Floating Dock -->
+  <div id="gsites-floating-dock">
+    <button type="button" class="dock-btn dock-koi" id="koi-toggle-btn" onclick="toggleKoiAnimation()">🐟 Pause Koi</button>
+    <button type="button" class="dock-btn dock-ai" onclick="toggleAiChat(true)">✨ Stellafab AI</button>
+    <a class="dock-btn dock-wa" href="https://wa.me/918464079932" target="_blank" rel="noopener">💬 Chat with us</a>
+  </div>
+
+  <!-- Pre-Cart Google Calendar Appointment Scheduler Modal -->
+  <div class="backdrop" id="booking-modal" onclick="if(event.target===this) closeBookingModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 style="font-size:1.15rem;">Step 1 of 2: Schedule Your Call</h3>
+          <p class="status-note" id="booking-service-label">Selected service</p>
+        </div>
+        <button type="button" class="close-btn" onclick="closeBookingModal()">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label for="book-name">Your Name</label>
+        <input id="book-name" type="text" placeholder="Enter your full name" />
+      </div>
+      <div class="form-group">
+        <label for="book-phone">WhatsApp Number</label>
+        <input id="book-phone" type="tel" placeholder="+91 98765 43210" />
+      </div>
+      <div class="form-group">
+        <label for="book-date">Choose Date (Max 3 Bookings / Day)</label>
+        <input id="book-date" type="date" onchange="renderSlotsForDate()" />
+        <div class="status-note" id="date-availability-note"></div>
+      </div>
+      <div class="form-group">
+        <label>Available Calling Window (7:30 PM – 8:30 PM IST)</label>
+        <div class="slot-grid" id="slot-grid"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+        <button type="button" class="btn btn-primary btn-full" onclick="confirmBookingAndProceedToCart()">Confirm Slot & Proceed to Cart →</button>
+        <button type="button" class="btn btn-outline btn-full" onclick="skipToCart()">Skip to Cart / View Cart →</button>
+      </div>
+
+      <div class="owner-panel">
+        <strong>Owner Calendar Control (Busy Date Blocker)</strong>
+        <p class="status-note">Block a date when you already have an event in Google Calendar:</p>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <input id="owner-block-date" type="date" style="flex:1;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;" />
+          <button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:0.78rem;" onclick="toggleOwnerBlockedDate()">Block / Unblock</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart Drawer -->
+  <aside id="cart-drawer">
+    <div class="drawer-head">
+      <h3>Your Cart</h3>
+      <button type="button" class="close-btn" onclick="toggleCartDrawer(false)">✕</button>
+    </div>
+    <div class="drawer-body" id="cart-items-list"></div>
+    <div class="drawer-foot">
+      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:1.1rem;margin-bottom:12px;">
+        <span>Total</span>
+        <span id="cart-total">₹0</span>
+      </div>
+      <button type="button" class="btn btn-wa btn-full" onclick="checkoutViaWhatsApp()">Confirm & Send Order on WhatsApp</button>
+    </div>
+  </aside>
+
+  <!-- Stellafab AI Consultative Chatbot -->
+  <div id="ai-chat-modal">
+    <div class="chat-head">
+      <div>
+        <strong>Stellafab AI Advisor</strong>
+        <div style="font-size:0.75rem;opacity:0.9;">Problem-first growth & service support</div>
+      </div>
+      <button type="button" class="close-btn" style="background:rgba(255,255,255,0.22);color:#fff;" onclick="toggleAiChat(false)">✕</button>
+    </div>
+    <div class="chat-body" id="chat-body"></div>
+    <div class="chip-row" id="chat-chips">
+      <button type="button" class="chip" onclick="sendAiQuick('Not getting enough customers')">Low customers</button>
+      <button type="button" class="chip" onclick="sendAiQuick('My brand is not popular online')">Low visibility</button>
+      <button type="button" class="chip" onclick="sendAiQuick('Cold outreach gets ignored')">Ignored outreach</button>
+      <button type="button" class="chip" onclick="sendAiQuick('Tell me your prices')">Prices</button>
+    </div>
+    <form class="chat-input-row" onsubmit="event.preventDefault(); sendAiMessage();">
+      <input id="chat-input" type="text" placeholder="Tell me about your business challenge..." />
+      <button type="submit" class="btn btn-primary" style="padding:8px 14px;">Send</button>
+    </form>
+  </div>
+
+  <script>
+    (function () {
+      // ---------- STATE ----------
+      const SLOTS = ["7:30–7:50 PM IST", "7:50–8:10 PM IST", "8:10–8:30 PM IST"];
+      let cart = JSON.parse(localStorage.getItem("sf_cart") || "[]");
+      let bookingsByDate = JSON.parse(localStorage.getItem("sf_bookings") || "{}");
+      let ownerBlocked = JSON.parse(localStorage.getItem("sf_owner_blocked") || "[]");
+      let pendingService = null;
+      let selectedSlot = "";
+      let isVideoPlaying = false;
+      let isKoiManuallyPaused = false;
+      let koiRafId = null;
+
+      // ---------- DOCK SHIFT ----------
+      function syncFloatingDockPosition() {
+        const dock = document.getElementById("gsites-floating-dock");
+        const anyOpen =
+          document.getElementById("booking-modal").classList.contains("open") ||
+          document.getElementById("cart-drawer").classList.contains("open") ||
+          document.getElementById("ai-chat-modal").classList.contains("open");
+        dock.classList.toggle("dock-shifted", anyOpen);
+      }
+
+      // ---------- REEL SINGLE-DECODER PLAYER ----------
+      const REELS = [
+        { id: "DgJ7t4qMMyI", stage: "reel-stage-1", title: "Reel 01 — AI Brand Showcase", cls: "" },
+        { id: "DfbmjPKMdSG", stage: "reel-stage-2", title: "Reel 02 — AI Video Promo", cls: "r2" },
+        { id: "DfWfZF0sSBG", stage: "reel-stage-3", title: "Reel 03 — Storytelling Ad", cls: "r3" }
+      ];
+
+      function deactivateAllReels() {
+        REELS.forEach((r) => {
+          const el = document.getElementById(r.stage);
+          if (!el) return;
+          el.innerHTML = `
+            <div class="reel-facade ${r.cls}" onclick="activateReelPlayer('${r.id}', '${r.stage}')">
+              <div class="play-circle">▶</div>
+              <strong>${r.title}</strong>
+              <span style="font-size:0.84rem;opacity:0.85;">Tap to load & play synced Instagram Reel</span>
+            </div>`;
+        });
+        isVideoPlaying = false;
+        if (!isKoiManuallyPaused) startKoiLoop();
+      }
+
+      function activateReelPlayer(reelId, stageId) {
+        deactivateAllReels();
+        isVideoPlaying = true;
+        stopKoiLoop();
+        const stage = document.getElementById(stageId);
+        if (!stage) return;
+        stage.innerHTML = `
+          <iframe
+            class="reel-iframe"
+            src="https://www.instagram.com/reel/${reelId}/embed/captioned/"
+            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+            allowfullscreen
+            scrolling="no"
+            referrerpolicy="strict-origin-when-cross-origin"
+            title="Instagram Reel ${reelId}">
+          </iframe>`;
+      }
+
+      // ---------- PRE-CART GOOGLE CALENDAR SCHEDULER ----------
+      function getTodayISO() {
+        const d = new Date();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${d.getFullYear()}-${m}-${day}`;
+      }
+
+      function openBookingModal(serviceName, price) {
+        pendingService = { name: serviceName, price: Number(price) };
+        selectedSlot = "";
+        document.getElementById("booking-service-label").textContent = `Service: ${serviceName} (₹${price.toLocaleString("en-IN")})`;
+        const dateInput = document.getElementById("book-date");
+        const today = getTodayISO();
+        dateInput.min = today;
+        if (!dateInput.value || dateInput.value < today) dateInput.value = today;
+        document.getElementById("booking-modal").classList.add("open");
+        renderSlotsForDate();
+        syncFloatingDockPosition();
+      }
+
+      function closeBookingModal() {
+        document.getElementById("booking-modal").classList.remove("open");
+        syncFloatingDockPosition();
+      }
+
+      function renderSlotsForDate() {
+        const dateVal = document.getElementById("book-date").value;
+        const grid = document.getElementById("slot-grid");
+        const note = document.getElementById("date-availability-note");
+        grid.innerHTML = "";
+        selectedSlot = "";
+
+        if (!dateVal) return;
+        const isBlocked = ownerBlocked.includes(dateVal);
+        const taken = bookingsByDate[dateVal] || [];
+
+        if (isBlocked) {
+          note.textContent = "This date is unavailable (owner busy in Google Calendar). Please pick another date.";
+          note.style.color = "#b91c1c";
+        } else if (taken.length >= 3) {
+          note.textContent = "This date is full (3/3 booked). Please select the next available date.";
+          note.style.color = "#b91c1c";
+        } else {
+          note.textContent = `${3 - taken.length} of 3 slots open on ${dateVal}.`;
+          note.style.color = "#0f766e";
+        }
+
+        SLOTS.forEach((slot) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "slot-btn";
+          const slotTaken = isBlocked || taken.includes(slot) || taken.length >= 3;
+          btn.disabled = slotTaken;
+          btn.textContent = slotTaken ? `${slot} (Full)` : slot;
+          btn.onclick = () => {
+            document.querySelectorAll(".slot-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            selectedSlot = slot;
+          };
+          grid.appendChild(btn);
+        });
+      }
+
+      function toggleOwnerBlockedDate() {
+        const d = document.getElementById("owner-block-date").value;
+        if (!d) return;
+        const idx = ownerBlocked.indexOf(d);
+        if (idx >= 0) ownerBlocked.splice(idx, 1);
+        else ownerBlocked.push(d);
+        localStorage.setItem("sf_owner_blocked", JSON.stringify(ownerBlocked));
+        renderSlotsForDate();
+      }
+
+      function buildGoogleCalendarUrl(title, dateISO) {
+        const compact = dateISO.replace(/-/g, "");
+        const start = `${compact}T193000`;
+        const end = `${compact}T203000`;
+        return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("Stellafab Call: " + title)}&dates=${start}/${end}&ctz=Asia/Kolkata&details=${encodeURIComponent("Strategy call booked via Stellafab AI Product Services.")}`;
+      }
+
+      function downloadICS(title, dateISO, slot) {
+        const compact = dateISO.replace(/-/g, "");
+        const ics = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//Stellafab//AI Product Services//EN",
+          "BEGIN:VEVENT",
+          `SUMMARY:Stellafab Call - ${title} (${slot})`,
+          `DTSTART;TZID=Asia/Kolkata:${compact}T193000`,
+          `DTEND;TZID=Asia/Kolkata:${compact}T203000`,
+          "DESCRIPTION:Scheduled via Stellafab AI Product Services website.",
+          "END:VEVENT",
+          "END:VCALENDAR"
+        ].join("\r\n");
+        const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `stellafab-call-${dateISO}.ics`;
+        a.click();
+      }
+
+      function confirmBookingAndProceedToCart() {
+        if (!pendingService) return;
+        const dateVal = document.getElementById("book-date").value;
+        const clientName = document.getElementById("book-name").value.trim() || "Client";
+        const clientPhone = document.getElementById("book-phone").value.trim() || "Not provided";
+        if (!dateVal || !selectedSlot) {
+          alert("Please choose an available date and a 7:30–8:30 PM IST slot first.");
+          return;
+        }
+        bookingsByDate[dateVal] = bookingsByDate[dateVal] || [];
+        bookingsByDate[dateVal].push(selectedSlot);
+        localStorage.setItem("sf_bookings", JSON.stringify(bookingsByDate));
+
+        cart.push({
+          ...pendingService,
+          date: dateVal,
+          slot: selectedSlot,
+          clientName,
+          clientPhone,
+          gcalUrl: buildGoogleCalendarUrl(pendingService.name, dateVal)
+        });
+        saveCart();
+        closeBookingModal();
+        toggleCartDrawer(true);
+      }
+
+      function skipToCart() {
+        closeBookingModal();
+        toggleCartDrawer(true);
+      }
+
+      // ---------- CART ----------
+      function saveCart() {
+        localStorage.setItem("sf_cart", JSON.stringify(cart));
+        renderCart();
+      }
+
+      function removeCartItem(i) {
+        cart.splice(i, 1);
+        saveCart();
+      }
+
+      function renderCart() {
+        const list = document.getElementById("cart-items-list");
+        const count = document.getElementById("cart-count");
+        const totalEl = document.getElementById("cart-total");
+        count.textContent = cart.length;
+        if (!cart.length) {
+          list.innerHTML = `<p style="color:#64748b;font-size:0.9rem;">Your cart is empty. Pick a service to schedule your call and add it here.</p>`;
+          totalEl.textContent = "₹0";
+          return;
+        }
+        let sum = 0;
+        list.innerHTML = cart.map((item, i) => {
+          sum += item.price;
+          return `
+            <div class="cart-item">
+              <div>
+                <strong>${item.name}</strong>
+                <div style="font-size:0.82rem;color:#475569;margin-top:3px;">₹${item.price.toLocaleString("en-IN")}</div>
+                <div style="font-size:0.78rem;color:#0f766e;margin-top:4px;">Call: ${item.date} · ${item.slot}</div>
+                <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
+                  <a href="${item.gcalUrl}" target="_blank" rel="noopener" style="font-size:0.76rem;font-weight:700;color:#0b6e7f;">Add to Google Calendar ↗</a>
+                  <button type="button" onclick="downloadICS('${item.name.replace(/'/g, "")}', '${item.date}', '${item.slot}')" style="background:none;border:none;color:#475569;font-size:0.76rem;font-weight:700;cursor:pointer;padding:0;">Download .ics</button>
+                </div>
+              </div>
+              <button type="button" class="close-btn" onclick="removeCartItem(${i})">✕</button>
+            </div>`;
+        }).join("");
+        totalEl.textContent = `₹${sum.toLocaleString("en-IN")}`;
+      }
+
+      function toggleCartDrawer(open) {
+        document.getElementById("cart-drawer").classList.toggle("open", open);
+        syncFloatingDockPosition();
+      }
+
+      function checkoutViaWhatsApp() {
+        if (!cart.length) {
+          alert("Your cart is empty. Please add a service first.");
+          return;
+        }
+        const total = cart.reduce((acc, x) => acc + x.price, 0);
+        const lines = cart.map((x, idx) => `${idx + 1}. ${x.name} — ₹${x.price.toLocaleString("en-IN")} (Call: ${x.date}, ${x.slot})`).join("\n");
+        const msg = `Hello Stellafab! I would like to confirm my order:\n\n${lines}\n\nTotal: ₹${total.toLocaleString("en-IN")}`;
+        window.open(`https://wa.me/918464079932?text=${encodeURIComponent(msg)}`, "_blank");
+      }
+
+      // ---------- CONSULTATIVE CHATBOT ----------
+      const chatState = { greeted: false, used: new Set() };
+
+      function addChatMsg(text, who, actionBtn) {
+        const body = document.getElementById("chat-body");
+        const div = document.createElement("div");
+        div.className = `msg ${who}`;
+        div.textContent = text;
+        if (actionBtn) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn btn-primary";
+          b.style.cssText = "display:block;margin-top:8px;padding:6px 12px;font-size:0.78rem;";
+          b.textContent = actionBtn.label;
+          b.onclick = actionBtn.onClick;
+          div.appendChild(b);
+        }
+        body.appendChild(div);
+        body.scrollTop = body.scrollHeight;
+      }
+
+      function toggleAiChat(open) {
+        const modal = document.getElementById("ai-chat-modal");
+        modal.classList.toggle("open", open);
+        if (open && !chatState.greeted) {
+          chatState.greeted = true;
+          addChatMsg(
+            "Hi! I'm Stellafab AI. What's the biggest challenge slowing your business down right now—low customers, low online visibility, or ignored outreach?",
+            "bot"
+          );
+        }
+        syncFloatingDockPosition();
+      }
+
+      function replyForText(input) {
+        const t = input.toLowerCase();
+        if (t.includes("customer") || t.includes("sales") || t.includes("lead")) {
+          return {
+            text: "When customer flow is slow, two practical steps usually turn it around first: (1) show a clear, 5-minute video story explaining your value so people trust you fast, and (2) give visitors one frictionless website page to book or message you. Our 5-Min AI Video (₹1,500) and Custom Website (₹7,999, 50% OFF) are built exactly for that.",
+            action: { label: "Schedule 7:30–8:30 PM Call", onClick: () => { toggleAiChat(false); openBookingModal("5-Min AI Video", 1500); } }
+          };
+        }
+        if (t.includes("popular") || t.includes("visibility") || t.includes("reach") || t.includes("brand")) {
+          return {
+            text: "To build visibility quickly, focus on repeatable short-form video ads on Reels/YouTube plus a sharp LinkedIn profile that converts views into inquiries. Posting a custom 5-Min AI Video alongside our LinkedIn Optimization (₹1,999, 50% OFF) builds authority fast.",
+            action: { label: "Book LinkedIn Optimization", onClick: () => { toggleAiChat(false); openBookingModal("LinkedIn Optimization", 1999); } }
+          };
+        }
+        if (t.includes("outreach") || t.includes("email") || t.includes("reply") || t.includes("ignored")) {
+          return {
+            text: "Generic cold messages get skipped because they don't speak to the prospect's exact problem. Personalizing the first line and sending timed follow-ups raises reply rates significantly. Our Basic Cold-Email Outreach Chatbot (₹2,499, 50% OFF) drafts those personalized pitches and follow-ups for you.",
+            action: { label: "Book Cold-Email Chatbot", onClick: () => { toggleAiChat(false); openBookingModal("Cold-Email Chatbot", 2499); } }
+          };
+        }
+        if (t.includes("price") || t.includes("cost") || t.includes("rate")) {
+          return {
+            text: "Here are our launch rates: 5-Min AI Video ₹1,500 · Custom Website ₹7,999 (50% OFF) · Premium Interactive Website ₹19,999 (50% OFF) · LinkedIn Optimization ₹1,999 (50% OFF) · Cold-Email Chatbot ₹2,499 (50% OFF) · Event Posters ₹900. Which one matches your goal right now?"
+          };
+        }
+        return {
+          text: "Thanks for sharing! A good starting measure is clarifying your offer with a short video ad and making it easy for interested people to contact or book you in one click. Could you tell me what kind of business or product you're promoting?"
+        };
+      }
+
+      function sendAiQuick(text) {
+        document.getElementById("chat-input").value = text;
+        sendAiMessage();
+      }
+
+      function sendAiMessage() {
+        const inp = document.getElementById("chat-input");
+        const text = inp.value.trim();
+        if (!text) return;
+        inp.value = "";
+        addChatMsg(text, "user");
+        setTimeout(() => {
+          const r = replyForText(text);
+          addChatMsg(r.text, "bot", r.action);
+        }, 280);
+      }
+
+      // ---------- 3D-SHADED ANIME KOI FISH CANVAS ----------
+      const canvas = document.getElementById("fish-bg-canvas");
+      const ctx = canvas.getContext("2d");
+      let width = window.innerWidth || 1200;
+      let height = window.innerHeight || 800;
+
+      function resizeCanvas() {
+        width = canvas.width = window.innerWidth || document.documentElement.clientWidth || 1200;
+        height = canvas.height = window.innerHeight || document.documentElement.clientHeight || 800;
+      }
+
+      const PALETTES = [
+        { body: "#f8fafc", spot: "#ea580c", fin: "rgba(255,255,255,0.72)", rim: "#cbd5e1" },
+        { body: "#fef3c7", spot: "#d97706", fin: "rgba(254,243,199,0.74)", rim: "#f59e0b" },
+        { body: "#e0f2fe", spot: "#0284c7", fin: "rgba(224,242,254,0.74)", rim: "#38bdf8" },
+        { body: "#f0fdfa", spot: "#0d9488", fin: "rgba(204,251,241,0.72)", rim: "#14b8a6" }
+      ];
+
+      const fishes = [];
+      function initFishes() {
+        fishes.length = 0;
+        for (let i = 0; i < 18; i++) {
+          const p = PALETTES[i % PALETTES.length];
+          fishes.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            angle: Math.random() * Math.PI * 2,
+            speed: 0.85 + Math.random() * 0.6,
+            size: 20 + Math.random() * 14,
+            phase: Math.random() * Math.PI * 2,
+            phaseSpeed: 0.085 + Math.random() * 0.035,
+            turnBias: (Math.random() - 0.5) * 0.014,
+            pal: p
+          });
+        }
+      }
+
+      function drawAnimeFish(f) {
+        const s = f.size;
+        const wag = Math.sin(f.phase) * 0.24;
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.angle);
+
+        // Soft underwater shadow
+        ctx.save();
+        ctx.translate(4, 9);
+        ctx.fillStyle = "rgba(7, 76, 88, 0.14)";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, s * 1.05, s * 0.36, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Pectoral & tail fins drawn UNDERNEATH opaque body skin
+        ctx.fillStyle = f.pal.fin;
+        ctx.beginPath();
+        ctx.moveTo(s * 0.1, -s * 0.16);
+        ctx.quadraticCurveTo(-s * 0.15, -s * 0.85, -s * 0.55, -s * 0.62);
+        ctx.quadraticCurveTo(-s * 0.3, -s * 0.3, -s * 0.1, -s * 0.14);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(s * 0.1, s * 0.16);
+        ctx.quadraticCurveTo(-s * 0.15, s * 0.85, -s * 0.55, s * 0.62);
+        ctx.quadraticCurveTo(-s * 0.3, s * 0.3, -s * 0.1, s * 0.14);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(-s * 0.9, 0);
+        ctx.rotate(wag);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(-s * 0.45, -s * 0.48, -s * 0.82, -s * 0.28);
+        ctx.quadraticCurveTo(-s * 0.55, 0, -s * 0.82, s * 0.28);
+        ctx.quadraticCurveTo(-s * 0.45, s * 0.48, 0, 0);
+        ctx.fill();
+        ctx.restore();
+
+        // Opaque solid body skin (no internal parts visible)
+        ctx.globalAlpha = 1.0;
+        const grad = ctx.createLinearGradient(-s, 0, s, 0);
+        grad.addColorStop(0, f.pal.body);
+        grad.addColorStop(0.55, "#ffffff");
+        grad.addColorStop(1, f.pal.body);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(s * 1.08, 0);
+        ctx.bezierCurveTo(s * 0.72, -s * 0.46, -s * 0.45, -s * 0.38, -s * 0.98, 0);
+        ctx.bezierCurveTo(-s * 0.45, s * 0.38, s * 0.72, s * 0.46, s * 1.08, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Opaque koi markings
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = f.pal.spot;
+        ctx.beginPath();
+        ctx.ellipse(s * 0.28, -s * 0.08, s * 0.36, s * 0.22, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(-s * 0.38, s * 0.08, s * 0.28, s * 0.16, -0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Crisp skin edge seal
+        ctx.strokeStyle = f.pal.rim;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(s * 1.08, 0);
+        ctx.bezierCurveTo(s * 0.72, -s * 0.46, -s * 0.45, -s * 0.38, -s * 0.98, 0);
+        ctx.bezierCurveTo(-s * 0.45, s * 0.38, s * 0.72, s * 0.46, s * 1.08, 0);
+        ctx.closePath();
+        ctx.stroke();
+
+        // Compact pure black eyeballs on all fishes
+        const eyeR = s * 0.052;
+        [-1, 1].forEach((side) => {
+          const ex = s * 0.66;
+          const ey = side * s * 0.16;
+          ctx.fillStyle = "#05070A";
+          ctx.beginPath();
+          ctx.arc(ex, ey, eyeR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(ex + eyeR * 0.28, ey - eyeR * 0.28, eyeR * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.restore();
+      }
+
+      function animateKoi() {
+        try {
+          ctx.clearRect(0, 0, width, height);
+          const pad = 80;
+          for (let i = 0; i < fishes.length; i++) {
+            const f = fishes[i];
+            f.phase += f.phaseSpeed;
+            f.angle += f.turnBias + Math.sin(f.phase * 0.25) * 0.004;
+            f.x += Math.cos(f.angle) * f.speed;
+            f.y += Math.sin(f.angle) * f.speed;
+            if (f.x < -pad) f.x = width + pad;
+            if (f.x > width + pad) f.x = -pad;
+            if (f.y < -pad) f.y = height + pad;
+            if (f.y > height + pad) f.y = -pad;
+            drawAnimeFish(f);
+          }
+        } catch (err) {
+          console.error(err);
+        }
+        koiRafId = requestAnimationFrame(animateKoi);
+      }
+
+      function startKoiLoop() {
+        if (koiRafId !== null) cancelAnimationFrame(koiRafId);
+        koiRafId = requestAnimationFrame(animateKoi);
+      }
+
+      function stopKoiLoop() {
+        if (koiRafId !== null) {
+          cancelAnimationFrame(koiRafId);
+          koiRafId = null;
+        }
+      }
+
+      function toggleKoiAnimation() {
+        isKoiManuallyPaused = !isKoiManuallyPaused;
+        const btn = document.getElementById("koi-toggle-btn");
+        if (isKoiManuallyPaused) {
+          stopKoiLoop();
+          btn.textContent = "🐟 Resume Koi";
+        } else {
+          startKoiLoop();
+          btn.textContent = "🐟 Pause Koi";
+        }
+      }
+
+      // Expose global handlers
+      window.syncFloatingDockPosition = syncFloatingDockPosition;
+      window.activateReelPlayer = activateReelPlayer;
+      window.deactivateAllReels = deactivateAllReels;
+      window.closeReelPlayer = deactivateAllReels;
+      window.openBookingModal = openBookingModal;
+      window.closeBookingModal = closeBookingModal;
+      window.renderSlotsForDate = renderSlotsForDate;
+      window.toggleOwnerBlockedDate = toggleOwnerBlockedDate;
+      window.confirmBookingAndProceedToCart = confirmBookingAndProceedToCart;
+      window.skipToCart = skipToCart;
+      window.removeCartItem = removeCartItem;
+      window.downloadICS = downloadICS;
+      window.toggleCartDrawer = toggleCartDrawer;
+      window.checkoutViaWhatsApp = checkoutViaWhatsApp;
+      window.toggleAiChat = toggleAiChat;
+      window.sendAiMessage = sendAiMessage;
+      window.sendAiQuick = sendAiQuick;
+      window.toggleKoiAnimation = toggleKoiAnimation;
+
+      // Boot immediately
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+      initFishes();
+      renderCart();
+      startKoiLoop();
+    })();
+  </script>
+</body>
+</html>
